@@ -11,6 +11,18 @@ const mod = p => join(here, 'node_modules', p);
 mkdirSync(join(out, 'vendor'), { recursive: true });
 mkdirSync(join(out, 'fonts'), { recursive: true });
 
+// Put the icons the app uses into index.html
+const icons = ['bowl-food', 'gas-pump', 'house-line', 'lightning', 'shopping-bag', 'heartbeat', 'film-slate', 'package'].map(n => [n, `fill/${n}-fill`])
+  .concat(['plus-circle', 'chart-pie-slice', 'list-bullets', 'folder-simple'].flatMap(n => [[n, `regular/${n}`], [`${n}-fill`, `fill/${n}-fill`]]))
+  .concat(['caret-left', 'caret-right', 'magnifying-glass', 'x', 'table', 'export', 'cloud-arrow-up', 'cloud-arrow-down', 'trash', 'repeat', 'warning', 'printer', 'plus'].map(n => [n, `bold/${n}-bold`]));
+const symbols = icons.map(([id, file]) => {
+  const svg = readFileSync(mod(`@phosphor-icons/core/assets/${file}.svg`), 'utf8');
+  return `<symbol id="i-${id}" viewBox="0 0 256 256">${svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'))}</symbol>`;
+}).join('');
+const page = readFileSync(join(out, 'index.html'), 'utf8');
+writeFileSync(join(out, 'index.html'), page.replace(/<!-- icons:start -->.*<!-- icons:end -->/s,
+  () => `<!-- icons:start --><svg width="0" height="0" class="absolute" aria-hidden="true">${symbols}</svg><!-- icons:end -->`));
+
 execFileSync(process.execPath, [mod('tailwindcss/lib/cli.js'), '-c', join(here, 'tailwind.config.cjs'),
   '-i', join(here, 'app.src.css'), '-o', join(out, 'app.css'), '--minify',
   '--content', ['index.html', 'cloud.js', 'plan.js'].map(f => join(out, f).replaceAll('\\', '/')).join(',')], { stdio: 'pipe', cwd: here });
@@ -28,15 +40,15 @@ copyFileSync(mod('@fontsource/prompt/LICENSE'), join(out, 'fonts', 'LICENSE.txt'
 
 // Tie each file to its content, so a browser cache can never mix files from two versions
 let html = readFileSync(join(out, 'index.html'), 'utf8');
-for (const f of ['app.css', 'config.js', 'cloud.js', 'plan.js', 'vendor/chart.umd.js']) {
+for (const f of ['apple-touch-icon.png', 'app.css', 'config.js', 'cloud.js', 'plan.js', 'vendor/chart.umd.js']) {
   const hash = createHash('sha256').update(readFileSync(join(out, f))).digest('hex').slice(0, 8);
-  const ref = new RegExp(`(href|src)="${f.replaceAll('.', '\\.')}(\\?v=\\w+)?"`);
-  if (!ref.test(html)) throw new Error(`index.html does not load ${f}`);
+  const ref = new RegExp(`(href|src)="${f.replaceAll('.', '\\.')}(\\?v=\\w+)?"`, 'g');
+  if (html.search(ref) < 0) throw new Error(`index.html does not load ${f}`);
   html = html.replace(ref, `$1="${f}?v=${hash}"`);
 }
 writeFileSync(join(out, 'index.html'), html);
 
-const files = ['index.html', 'app.css', 'config.js', 'cloud.js', 'plan.js', 'apple-touch-icon.png',
+const files = ['index.html', 'app.css', 'config.js', 'cloud.js', 'plan.js', 'apple-touch-icon.png', 'icon-192.png',
   'vendor/chart.umd.js', 'vendor/firebase-app.js', 'vendor/firebase-firestore.js', ...fonts.map(f => `fonts/${f}.woff2`)];
 const sums = Object.fromEntries(files.map(f =>
   [f, 'sha256-' + createHash('sha256').update(readFileSync(join(out, f))).digest('base64')]));

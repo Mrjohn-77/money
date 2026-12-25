@@ -138,7 +138,7 @@ function renderPlanCards() {
   byId('plan-cards').innerHTML = budgetCard(month) + splitCard(month) + compareCard(month);
 }
 
-const CARD = 'bg-white rounded-3xl p-4 shadow-sm border border-slate-100';
+const CARD = 'bg-white rounded-[28px] p-4 shadow-sm';
 const SMALL_BTN = 'shrink-0 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold';
 
 function setupCard(title, text, button, action) {
@@ -167,7 +167,7 @@ function budgetCard(month) {
       <div class="flex items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-bold text-slate-700">งบรายเดือน</h3>
-          <p class="text-xl font-bold ${left < 0 ? 'text-rose-600' : 'text-slate-800'}">${left < 0 ? 'เกินงบ' : 'เหลือ'} ฿${formatMoney(Math.abs(left))}</p>
+          <p class="text-2xl font-bold ${left < 0 ? 'text-rose-600' : 'text-slate-800'}">${left < 0 ? 'เกินงบ' : 'เหลือ'} ฿${formatMoney(Math.abs(left))}</p>
         </div>
         <button type="button" onclick="openBudgetModal()" class="${SMALL_BTN}">แก้งบ</button>
       </div>
@@ -212,7 +212,7 @@ function compareCard(month) {
       <div class="mt-2 divide-y divide-slate-100">
         ${c.changes.slice(0, 3).map(x => `
           <div class="py-2 flex items-center justify-between gap-3 text-sm">
-            <span class="text-slate-700">${x.cat.icon} ${x.cat.name}</span>${signed(x.diff)}
+            <span class="flex items-center gap-2.5 text-slate-700">${catIcon(x.cat, true)}${x.cat.name}</span>${signed(x.diff)}
           </div>`).join('')}
       </div>
     </div>`;
@@ -256,7 +256,7 @@ function renderSplitCats() {
     const on = splitDraft.has(c.id);
     return `
       <button type="button" onclick="toggleSplitCat('${c.id}')" aria-pressed="${on}"
-        class="px-3 rounded-2xl border-2 text-sm font-semibold text-left ${on ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500'}">${c.icon} ${c.short}</button>`;
+        class="px-3 rounded-2xl border-2 text-sm font-semibold flex items-center gap-2 ${on ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500'}">${icon(c.icon)}${c.short}</button>`;
   }).join('');
 }
 
@@ -288,8 +288,9 @@ function renderDueItems() {
   byId('due-box').classList.toggle('hidden', items.length === 0);
   byId('due-list').innerHTML = items.map(r => `
     <div class="py-2 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <p class="text-sm font-bold text-slate-800 truncate">${getCategory(r.category).icon} ${esc(r.name)}</p>
+      ${catIcon(getCategory(r.category), true)}
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-bold text-slate-800 truncate">${esc(r.name)}</p>
         <p class="text-xs text-slate-600">${esc(r.user)} ฿${formatMoney(r.amount)}</p>
       </div>
       <div class="flex gap-2 shrink-0">
@@ -331,8 +332,9 @@ function openRecurringModal() {
 function renderRecurringList() {
   byId('recurring-list').innerHTML = recurring.map(r => `
     <button type="button" onclick="openRecurringForm('${r.id}')" class="w-full py-3 flex items-center justify-between gap-3 text-left">
-      <span class="min-w-0">
-        <span class="block text-sm font-bold text-slate-800 truncate">${getCategory(r.category).icon} ${esc(r.name)}</span>
+      ${catIcon(getCategory(r.category))}
+      <span class="min-w-0 flex-1">
+        <span class="block text-sm font-semibold text-slate-800 truncate">${esc(r.name)}</span>
         <span class="block text-xs text-slate-500">ทุกวันที่ ${r.day} ${esc(r.user)}จ่าย</span>
       </span>
       <span class="shrink-0 text-sm font-bold text-slate-800">฿${formatMoney(r.amount)}</span>
@@ -394,7 +396,7 @@ function deleteRecurring() {
 function initPlan() {
   if (!window.FIREBASE_CONFIG) loadLocalPlan();
   byId('rec-day').innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
-  byId('rec-category').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  byId('rec-category').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   byId('split-share').innerHTML = Array.from({ length: 11 }, (_, i) => `<option value="${i * 10}">เต้ ${i * 10}% จูน ${100 - i * 10}%</option>`).join('');
   byId('budget-form').addEventListener('submit', submitBudget);
   byId('rec-form').addEventListener('submit', submitRecurring);

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- App icon: two coins (two people) going into one shared pocket -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b9e70"/><stop offset="1" stop-color="#05573f"/></linearGradient>
+    <linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3f4ec"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="202" cy="186" r="76" fill="#6fd0a9"/>
+  <circle cx="202" cy="186" r="52" fill="none" stroke="#0b7f5a" stroke-opacity=".35" stroke-width="9"/>
+  <circle cx="310" cy="186" r="76" fill="#c6efdd"/>
+  <circle cx="310" cy="186" r="52" fill="none" stroke="#0b7f5a" stroke-opacity=".35" stroke-width="9"/>
+  <path d="M100 232a20 20 0 0 1 20-20h272a20 20 0 0 1 20 20v88a96 96 0 0 1-96 96H196a96 96 0 0 1-96-96z" fill="url(#pocket)"/>
+  <path d="M126 246h260" stroke="#07875f" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 14"/>
+  <text x="256" y="372" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="138" fill="#066f4f">฿</text>
+  <path d="M250 262v122" stroke="#066f4f" stroke-width="13"/>
+</svg>

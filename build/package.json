@@ -1,1 +1,1 @@
-{"name":"money-build","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"@fontsource/prompt":"^6.0.0","chart.js":"^4.4.1","firebase":"^13.5.1","tailwindcss":"^3.4.17"}}
+{"name":"money-build","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"@fontsource/prompt":"^6.0.0","@phosphor-icons/core":"^2.1.1","chart.js":"^4.4.1","firebase":"^13.5.1","tailwindcss":"^3.4.17"}}
