@@ -138,7 +138,7 @@ function renderPlanCards() {
   byId('plan-cards').innerHTML = budgetCard(month) + splitCard(month) + compareCard(month);
 }
 
-const CARD = 'bg-white rounded-[28px] p-4 shadow-sm';
+const CARD = 'bg-white rounded-3xl p-4 border border-slate-200';
 const SMALL_BTN = 'shrink-0 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold';
 
 function setupCard(title, text, button, action) {
@@ -161,7 +161,7 @@ function budgetCard(month) {
   const daysLeft = lastDayOf(month) - Number(today.slice(8)) + 1;
   const perDay = left > 0 && month === today.slice(0, 7)
     ? `ใช้ได้อีกวันละ ฿${formatMoney(Math.floor(left / daysLeft))} (เหลือ ${daysLeft} วัน)` : '';
-  const color = left < 0 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
+  const color = left < 0 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-400';
   return `
     <div class="${CARD}">
       <div class="flex items-center justify-between gap-3">
@@ -195,7 +195,7 @@ function splitCard(month) {
         <button type="button" onclick="openSplitModal()" class="${SMALL_BTN}">ตั้งค่า</button>
       </div>
       <p class="text-xs text-slate-500 mt-1">ยอดที่หาร ฿${formatMoney(s.total)} (เต้จ่าย ฿${formatMoney(s.tae)} จูนจ่าย ฿${formatMoney(s.june)})</p>
-      ${done ? '' : `<button type="button" onclick="markSettled('${month}')" class="w-full mt-3 py-2.5 rounded-2xl bg-emerald-500 text-white text-sm font-bold">โอนแล้ว</button>`}
+      ${done ? '' : `<button type="button" onclick="markSettled('${month}')" class="w-full mt-3 py-2.5 rounded-2xl bg-emerald-300 text-emerald-900 text-sm font-bold">โอนแล้ว</button>`}
     </div>`;
 }
 
@@ -256,7 +256,7 @@ function renderSplitCats() {
     const on = splitDraft.has(c.id);
     return `
       <button type="button" onclick="toggleSplitCat('${c.id}')" aria-pressed="${on}"
-        class="px-3 rounded-2xl border-2 text-sm font-semibold flex items-center gap-2 ${on ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500'}">${icon(c.icon)}${c.short}</button>`;
+        class="px-3 rounded-2xl border text-sm font-semibold flex items-center gap-2 ${on ? 'border-emerald-400 bg-emerald-100 text-emerald-900' : 'border-slate-200 bg-white text-slate-500'}">${icon(c.icon)}${c.short}</button>`;
   }).join('');
 }
 
@@ -295,7 +295,7 @@ function renderDueItems() {
       </div>
       <div class="flex gap-2 shrink-0">
         <button type="button" onclick="skipDue('${r.id}')" class="px-3 rounded-xl bg-white text-slate-600 text-sm font-semibold">ข้าม</button>
-        <button type="button" onclick="recordDue('${r.id}')" class="px-3 rounded-xl bg-emerald-500 text-white text-sm font-bold">บันทึก</button>
+        <button type="button" onclick="recordDue('${r.id}')" class="px-3 rounded-xl bg-emerald-300 text-emerald-900 text-sm font-bold">บันทึก</button>
       </div>
     </div>`).join('');
 }

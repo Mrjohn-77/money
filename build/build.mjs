@@ -12,9 +12,9 @@ mkdirSync(join(out, 'vendor'), { recursive: true });
 mkdirSync(join(out, 'fonts'), { recursive: true });
 
 // Put the icons the app uses into index.html
-const icons = ['bowl-food', 'gas-pump', 'house-line', 'lightning', 'shopping-bag', 'heartbeat', 'film-slate', 'package'].map(n => [n, `fill/${n}-fill`])
+const icons = ['fork-knife', 'car', 'spray-bottle', 'receipt', 'shopping-bag', 'heartbeat', 'film-slate', 'dots-three-circle', 'chat-circle-dots'].map(n => [n, `regular/${n}`])
   .concat(['plus-circle', 'chart-pie-slice', 'list-bullets', 'folder-simple'].flatMap(n => [[n, `regular/${n}`], [`${n}-fill`, `fill/${n}-fill`]]))
-  .concat(['caret-left', 'caret-right', 'magnifying-glass', 'x', 'table', 'export', 'cloud-arrow-up', 'cloud-arrow-down', 'trash', 'repeat', 'warning', 'printer', 'plus'].map(n => [n, `bold/${n}-bold`]));
+  .concat(['caret-left', 'caret-right', 'magnifying-glass', 'x', 'table', 'export', 'cloud-arrow-up', 'cloud-arrow-down', 'trash', 'repeat', 'warning', 'printer'].map(n => [n, `bold/${n}-bold`]));
 const symbols = icons.map(([id, file]) => {
   const svg = readFileSync(mod(`@phosphor-icons/core/assets/${file}.svg`), 'utf8');
   return `<symbol id="i-${id}" viewBox="0 0 256 256">${svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'))}</symbol>`;

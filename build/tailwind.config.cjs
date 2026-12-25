@@ -2,11 +2,11 @@
 module.exports = {
   theme: {
     extend: {
-      // The original green, one step deeper so white text on it is easy to read
+      // The original green, as a pastel: 100-300 for surfaces and buttons, 600+ for text
       colors: {
         emerald: {
-          50: '#eaf7f1', 100: '#cfeee0', 200: '#a5dcc5', 300: '#6fc7a5', 400: '#2fa67c',
-          500: '#07875f', 600: '#066f4f', 700: '#075a42', 800: '#084a37', 900: '#083d2e'
+          50: '#f0faf5', 100: '#dcf4e9', 200: '#bfe9d7', 300: '#93dabd', 400: '#5cc29b',
+          500: '#2f9e78', 600: '#12795a', 700: '#0d674b', 800: '#0b563f', 900: '#0a4a36'
         }
       },
       fontFamily: { sans: ['Prompt', 'sans-serif'] },
