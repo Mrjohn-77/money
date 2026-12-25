@@ -1,7 +1,7 @@
 // Do not edit. Generated from build/sw.src.js by build/build.mjs. Keeps a full copy of the app so it opens without internet.
-const VERSION = '3d5356535994';
+const VERSION = 'e03a0315c4c0';
 const FILES = {
-  "index.html": "sha256-ZHpFTClSb9G4M3DaJgFfxQxNQyK7FBFaFSfEexsfglI=",
+  "index.html": "sha256-Lpu5A6ozwCe2DyoIDW2vjsiq9VflGqX8IaQEuFbVf2E=",
   "app.css": "sha256-ft8SKMPbD+UEZ4+Z/7HpRuvj2AnT9iIdfqGiew+0JmU=",
   "config.js": "sha256-yq1QewZBrJCEW7nEUzr7IrugP7kzjted3Qvt1+P9XBI=",
   "cloud.js": "sha256-8KCx40AW9zzSdk78ZGedr/mM4VBo3JgGHFQ+rIl2JRc=",

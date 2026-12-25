@@ -26,6 +26,16 @@ const fonts = ['thai', 'latin'].flatMap(s => [400, 500, 600, 700].map(w => `prom
 for (const f of fonts) copyFileSync(mod(`@fontsource/prompt/files/${f}-normal.woff2`), join(out, 'fonts', `${f}.woff2`));
 copyFileSync(mod('@fontsource/prompt/LICENSE'), join(out, 'fonts', 'LICENSE.txt'));
 
+// Tie each file to its content, so a browser cache can never mix files from two versions
+let html = readFileSync(join(out, 'index.html'), 'utf8');
+for (const f of ['app.css', 'config.js', 'cloud.js', 'plan.js', 'vendor/chart.umd.js']) {
+  const hash = createHash('sha256').update(readFileSync(join(out, f))).digest('hex').slice(0, 8);
+  const ref = new RegExp(`(href|src)="${f.replaceAll('.', '\\.')}(\\?v=\\w+)?"`);
+  if (!ref.test(html)) throw new Error(`index.html does not load ${f}`);
+  html = html.replace(ref, `$1="${f}?v=${hash}"`);
+}
+writeFileSync(join(out, 'index.html'), html);
+
 const files = ['index.html', 'app.css', 'config.js', 'cloud.js', 'plan.js', 'apple-touch-icon.png',
   'vendor/chart.umd.js', 'vendor/firebase-app.js', 'vendor/firebase-firestore.js', ...fonts.map(f => `fonts/${f}.woff2`)];
 const sums = Object.fromEntries(files.map(f =>
