@@ -36,9 +36,8 @@ async function start() {
   if (keyFrom(location.hash) !== key) history.replaceState(null, '', '#k=' + key);
 
   setLogin('กำลังเชื่อมต่อ...', false);
-  const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-  const [{ initializeApp }, F] = await Promise.all(
-    ['firebase-app.js', 'firebase-firestore.js'].map(f => import(SDK + f)));
+  const [{ initializeApp }, F] = await Promise.all([
+    import('./vendor/firebase-app.js'), import('./vendor/firebase-firestore.js')]);
 
   const app = initializeApp(config);
   const db = F.initializeFirestore(app, {
@@ -47,26 +46,38 @@ async function start() {
   if (window.FIREBASE_EMULATOR) F.connectFirestoreEmulator(db, '127.0.0.1', 8080);
 
   const col = F.collection(db, 'households', key, 'expenses');
+  const trashCol = F.collection(db, 'households', key, 'trash');
   const MIGRATED_KEY = 'tae_june_migrated_v1';
   let known = new Map(); // id -> JSON of what the shared list holds
   const pack = item => JSON.stringify(cleanItem(item));
 
-  // Sends only what changed on this device compared with the shared list
+  // Sends only what changed on this device compared with the shared list.
+  // Removed items move to the trash in the same batch, so they are never in neither place.
   window.cloudSave = async list => {
     const ops = [];
     const ids = new Set();
+    const trashed = new Set(trash.map(t => t.id));
     for (const raw of list) {
       const item = cleanItem(raw);
       if (!item) continue;
       ids.add(item.id);
-      if (known.get(item.id) !== JSON.stringify(item)) ops.push(b => b.set(F.doc(col, item.id), item));
+      if (known.get(item.id) !== JSON.stringify(item)) {
+        ops.push(b => {
+          b.set(F.doc(col, item.id), item);
+          if (trashed.has(item.id)) b.delete(F.doc(trashCol, item.id));
+        });
+      }
     }
-    for (const id of known.keys()) if (!ids.has(id)) ops.push(b => b.delete(F.doc(col, id)));
+    for (const [id, json] of known) {
+      if (ids.has(id)) continue;
+      const item = { ...JSON.parse(json), deletedAt: Date.now() };
+      ops.push(b => { b.delete(F.doc(col, id)); b.set(F.doc(trashCol, id), item); });
+    }
     try {
       const commits = [];
-      for (let i = 0; i < ops.length; i += 400) {
+      for (let i = 0; i < ops.length; i += 200) {
         const batch = F.writeBatch(db);
-        ops.slice(i, i + 400).forEach(op => op(batch));
+        ops.slice(i, i + 200).forEach(op => op(batch));
         commits.push(batch.commit());
       }
       await Promise.all(commits);
@@ -93,7 +104,7 @@ async function start() {
 
   el('cloud-card').classList.remove('hidden');
   el('data-storage-label').textContent = 'ข้อมูลที่ใช้ร่วมกัน';
-  el('import-replace-note').textContent = 'ลบข้อมูลของทั้งสองคนแล้วแทนที่ด้วยไฟล์นี้';
+  el('import-replace-note').textContent = 'ใช้ข้อมูลจากไฟล์นี้แทนของทั้งสองคน ของเดิมย้ายไปถังขยะ';
 
   el('cloud-migrate').addEventListener('click', async () => {
     const items = pendingLocal();
@@ -116,6 +127,22 @@ async function start() {
       showToast('คัดลอกไม่สำเร็จ', true);
     }
   });
+
+  let purged = false;
+  F.onSnapshot(trashCol, { includeMetadataChanges: true }, snap => {
+    trash = snap.docs.map(d => {
+      const item = cleanItem({ ...d.data(), id: d.id });
+      return item && { ...item, deletedAt: Number(d.data().deletedAt) || 0 };
+    }).filter(Boolean);
+    if (currentTab === 'data') renderDataStats();
+    if (purged || snap.metadata.fromCache) return;
+    purged = true;
+    const old = trash.filter(isExpired).slice(0, 400);
+    if (!old.length) return;
+    const batch = F.writeBatch(db);
+    old.forEach(t => batch.delete(F.doc(trashCol, t.id)));
+    batch.commit().catch(err => console.error(err));
+  }, err => console.error(err));
 
   F.onSnapshot(col, { includeMetadataChanges: true }, snap => {
     const items = snap.docs.map(d => cleanItem({ ...d.data(), id: d.id })).filter(Boolean);
