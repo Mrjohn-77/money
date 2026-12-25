@@ -723,6 +723,8 @@
     function loadData() {
       // With Firebase set up, cloud.js fills in the shared list after login
       expenses = window.FIREBASE_CONFIG ? [] : readLocalExpenses();
+      // Block input until cloud.js has the shared list, so nothing typed early is lost
+      if (window.FIREBASE_CONFIG) document.getElementById('login-screen').classList.remove('hidden');
 
       const savedUser = localStorage.getItem(LAST_USER_KEY);
       selectedUser = (savedUser === 'จูน') ? 'จูน' : 'เต้';
