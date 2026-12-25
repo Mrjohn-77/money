@@ -5,6 +5,7 @@ let plan = { budget: 0, splitCats: [], taeShare: 50 };
 let settled = {};    // month -> net amount already transferred (positive: June paid Tae)
 let recurring = [];  // { id, name, amount, day, user, category, last } - last: month already handled
 let splitDraft = new Set();
+let lastBackup = ''; // date of the last backup made on either phone
 
 const isMonth = v => /^\d{4}-\d{2}$/.test(v);
 const round2 = n => Math.round(n * 100) / 100;
@@ -17,7 +18,7 @@ function readPlan(data) {
   const share = Number(data?.taeShare ?? 50);
   plan = {
     budget: budget > 0 && Number.isFinite(budget) ? budget : 0,
-    splitCats: (Array.isArray(data?.splitCats) ? data.splitCats : []).filter(id => CATEGORIES.some(c => c.id === id)),
+    splitCats: (Array.isArray(data?.splitCats) ? data.splitCats : []).filter(isCatId),
     taeShare: share >= 0 && share <= 100 ? share : 50
   };
 }
@@ -35,14 +36,25 @@ function readRecurring(list) {
       amount: Number(r.amount),
       day: Math.min(31, Math.max(1, Math.round(Number(r.day)) || 1)),
       user: r.user === 'จูน' ? 'จูน' : 'เต้',
-      category: getCategory(r.category).id,
+      category: isCatId(r.category) ? r.category : FALLBACK_CATEGORY,
       last: isMonth(r.last) ? r.last : ''
     })).sort((a, b) => a.day - b.day || a.name.localeCompare(b.name, 'th'));
+}
+
+function readBackup(data) {
+  lastBackup = /^\d{4}-\d{2}-\d{2}$/.test(data?.last) ? data.last : '';
+}
+
+function saveBackupDate(date) {
+  lastBackup = date;
+  storePlan('settings', 'backup', { last: date });
 }
 
 function loadLocalPlan() {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(PLAN_KEY)) || {}; } catch (e) { console.error(e); }
+  readCategories(data.categories);
+  readBackup(data.backup);
   readPlan(data.plan);
   readSettled(data.settled);
   readRecurring(data.recurring);
@@ -50,7 +62,7 @@ function loadLocalPlan() {
 
 function storePlan(kind, id, data) {
   if (window.FIREBASE_CONFIG) window.cloudPut(kind, id, data);
-  else localStorage.setItem(PLAN_KEY, JSON.stringify({ plan, settled, recurring }));
+  else localStorage.setItem(PLAN_KEY, JSON.stringify({ plan, settled, recurring, categories: catPatches, backup: { last: lastBackup } }));
   renderCurrentTab();
 }
 
@@ -103,7 +115,7 @@ function compareMonths(month) {
   if (prevTotal === 0) return null;
   const changes = CATEGORIES.map(c => ({
     cat: c,
-    diff: round2(sumAmounts(now.filter(e => e.category === c.id)) - sumAmounts(prev.filter(e => e.category === c.id)))
+    diff: round2(sumAmounts(now.filter(e => getCategory(e.category).id === c.id)) - sumAmounts(prev.filter(e => getCategory(e.category).id === c.id)))
   })).filter(c => c.diff !== 0).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
   return { before, partial, todayDay, prevTotal, diff: round2(sumAmounts(now) - prevTotal), changes };
 }
@@ -252,7 +264,7 @@ function toggleSplitCat(id) {
 }
 
 function renderSplitCats() {
-  byId('split-cats').innerHTML = CATEGORIES.map(c => {
+  byId('split-cats').innerHTML = CATEGORIES.filter(c => !c.hidden || splitDraft.has(c.id)).map(c => {
     const on = splitDraft.has(c.id);
     return `
       <button type="button" onclick="toggleSplitCat('${c.id}')" aria-pressed="${on}"
@@ -353,7 +365,7 @@ function openRecurringForm(id, from = null) {
   byId('rec-amount').value = v.amount;
   byId('rec-day').value = String(v.day);
   byId('rec-user').value = v.user;
-  byId('rec-category').value = v.category;
+  fillCategorySelect(byId('rec-category'), v.category);
   byId('rec-title').textContent = r ? 'แก้ไขรายการประจำ' : 'เพิ่มรายการประจำ';
   byId('rec-delete').classList.toggle('hidden', !r);
   openModal('rec-form-modal');
@@ -396,7 +408,6 @@ function deleteRecurring() {
 function initPlan() {
   if (!window.FIREBASE_CONFIG) loadLocalPlan();
   byId('rec-day').innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
-  byId('rec-category').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   byId('split-share').innerHTML = Array.from({ length: 11 }, (_, i) => `<option value="${i * 10}">เต้ ${i * 10}% จูน ${100 - i * 10}%</option>`).join('');
   byId('budget-form').addEventListener('submit', submitBudget);
   byId('rec-form').addEventListener('submit', submitRecurring);

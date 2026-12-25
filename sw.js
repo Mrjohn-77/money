@@ -1,11 +1,12 @@
 // Do not edit. Generated from build/sw.src.js by build/build.mjs. Keeps a full copy of the app so it opens without internet.
-const VERSION = '276a3e9e818f';
+const VERSION = '853e8531942a';
 const FILES = {
-  "index.html": "sha256-8BlT7I+fW+IlTXVhumcJGnCv623UegO22tjJ7ucMesI=",
-  "app.css": "sha256-qeF29xZlRiYC/8+lJ9eJ1RBAob/42xaWD6XA6owFDX0=",
+  "index.html": "sha256-iS0hTP3FFsSBmvyi7vtsJwH+PFoj1GwVVFGkUhl1tYM=",
+  "app.css": "sha256-41fJY9z+Rvy0+4JhXVcKTB2zEuEIhbVVqsotAkWzWmQ=",
   "config.js": "sha256-yq1QewZBrJCEW7nEUzr7IrugP7kzjted3Qvt1+P9XBI=",
-  "cloud.js": "sha256-8KCx40AW9zzSdk78ZGedr/mM4VBo3JgGHFQ+rIl2JRc=",
-  "plan.js": "sha256-AocoxFxz065pxNtOWXPCIPAm0o/T4LUpYLAQXV6IYRM=",
+  "cloud.js": "sha256-Mnishxf41ws/7zcsyBjq2GZtLPIkdIJK4jmpxNTDGVE=",
+  "categories.js": "sha256-Ytc+SUs90KS8FX4s1FcrzFl4G5kp7aEtuFtY/WBIQEo=",
+  "plan.js": "sha256-jrEKEeKPYQQk8qZd4eSRKVmdlrAhvMOlCJv/CXdon1k=",
   "apple-touch-icon.png": "sha256-1KbkrqcsRbB01huJkTgpMc+hqXl9hh35vdamU9WIoy4=",
   "icon-192.png": "sha256-PIX64XsNruBZGZ+HjMAAWZE3eQnVl0++jbjIq38rqwY=",
   "vendor/chart.umd.js": "sha256-DuKDN/JYOKel1rHosrAieasQ6A4XwhepmJOnpxfyugU=",

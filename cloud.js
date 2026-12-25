@@ -139,6 +139,9 @@ async function start() {
   };
   F.onSnapshot(planCol('settings'), snap => {
     const docs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    readCategories(docs.categories?.items);
+    onCategoriesChanged();
+    readBackup(docs.backup);
     readPlan(docs.main);
     readSettled(docs.settled?.months);
     renderCurrentTab();
