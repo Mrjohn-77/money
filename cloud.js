@@ -128,6 +128,26 @@ async function start() {
     }
   });
 
+  // Budget, split and recurring settings (plan.js)
+  const planCol = kind => F.collection(db, 'households', key, kind);
+  window.cloudPut = (kind, id, data) => {
+    const ref = F.doc(planCol(kind), id);
+    return (data ? F.setDoc(ref, data, { merge: true }) : F.deleteDoc(ref)).catch(err => {
+      console.error(err);
+      showToast('บันทึกขึ้นระบบกลางไม่สำเร็จ', true);
+    });
+  };
+  F.onSnapshot(planCol('settings'), snap => {
+    const docs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    readPlan(docs.main);
+    readSettled(docs.settled?.months);
+    renderCurrentTab();
+  }, err => console.error(err));
+  F.onSnapshot(planCol('recurring'), snap => {
+    readRecurring(snap.docs.map(d => ({ ...d.data(), id: d.id })));
+    renderCurrentTab();
+  }, err => console.error(err));
+
   let purged = false;
   F.onSnapshot(trashCol, { includeMetadataChanges: true }, snap => {
     trash = snap.docs.map(d => {

@@ -13,7 +13,7 @@ mkdirSync(join(out, 'fonts'), { recursive: true });
 
 execFileSync(process.execPath, [mod('tailwindcss/lib/cli.js'), '-c', join(here, 'tailwind.config.cjs'),
   '-i', join(here, 'app.src.css'), '-o', join(out, 'app.css'), '--minify',
-  '--content', ['index.html', 'cloud.js'].map(f => join(out, f).replaceAll('\\', '/')).join(',')], { stdio: 'pipe', cwd: here });
+  '--content', ['index.html', 'cloud.js', 'plan.js'].map(f => join(out, f).replaceAll('\\', '/')).join(',')], { stdio: 'pipe', cwd: here });
 
 const vendor = (from, to) => writeFileSync(join(out, 'vendor', to), readFileSync(mod(from), 'utf8')
   .replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-app\.js/g, './firebase-app.js')
@@ -26,7 +26,7 @@ const fonts = ['thai', 'latin'].flatMap(s => [400, 500, 600, 700].map(w => `prom
 for (const f of fonts) copyFileSync(mod(`@fontsource/prompt/files/${f}-normal.woff2`), join(out, 'fonts', `${f}.woff2`));
 copyFileSync(mod('@fontsource/prompt/LICENSE'), join(out, 'fonts', 'LICENSE.txt'));
 
-const files = ['index.html', 'app.css', 'config.js', 'cloud.js', 'apple-touch-icon.png',
+const files = ['index.html', 'app.css', 'config.js', 'cloud.js', 'plan.js', 'apple-touch-icon.png',
   'vendor/chart.umd.js', 'vendor/firebase-app.js', 'vendor/firebase-firestore.js', ...fonts.map(f => `fonts/${f}.woff2`)];
 const sums = Object.fromEntries(files.map(f =>
   [f, 'sha256-' + createHash('sha256').update(readFileSync(join(out, f))).digest('base64')]));

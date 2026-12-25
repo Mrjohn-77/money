@@ -1,10 +1,11 @@
 // Do not edit. Generated from build/sw.src.js by build/build.mjs. Keeps a full copy of the app so it opens without internet.
-const VERSION = '839b46776b6f';
+const VERSION = '3d5356535994';
 const FILES = {
-  "index.html": "sha256-NaCnewgxh/zsTL/ZreuMoEV8ibTrF+uX345ehwjeD48=",
-  "app.css": "sha256-6W4UqrRwuLewfFdlutLcnquQDenZi1qd3IQeswmPgfo=",
+  "index.html": "sha256-ZHpFTClSb9G4M3DaJgFfxQxNQyK7FBFaFSfEexsfglI=",
+  "app.css": "sha256-ft8SKMPbD+UEZ4+Z/7HpRuvj2AnT9iIdfqGiew+0JmU=",
   "config.js": "sha256-yq1QewZBrJCEW7nEUzr7IrugP7kzjted3Qvt1+P9XBI=",
-  "cloud.js": "sha256-BxePiwVO5J3zqUlGHts4r2kPXaaItc0MWIKKG65cLlg=",
+  "cloud.js": "sha256-8KCx40AW9zzSdk78ZGedr/mM4VBo3JgGHFQ+rIl2JRc=",
+  "plan.js": "sha256-D5+n1+TiY6+5v0vH4WIMKBHu5bIfqSIL1KXNU/nMMo4=",
   "apple-touch-icon.png": "sha256-vG5FFeCviIZaAgu5GrFRB/00cohkYDTHm13QofwLfAc=",
   "vendor/chart.umd.js": "sha256-DuKDN/JYOKel1rHosrAieasQ6A4XwhepmJOnpxfyugU=",
   "vendor/firebase-app.js": "sha256-rCHvnqvMW8eoxBHTG6ekFSJGmdZ4zJpiaZoHrBdubm4=",
