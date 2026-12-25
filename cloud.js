@@ -1,4 +1,5 @@
-// Shared expenses: login + live sync. Uses the globals defined in index.html.
+// Shared expenses: live sync, opened with the key in the private link (#k=...). Uses the globals defined in index.html.
+const KEY_STORE = 'tae_june_link_key_v1';
 const config = window.FIREBASE_CONFIG;
 if (config) start().catch(err => {
   console.error(err);
@@ -11,29 +12,43 @@ function setLogin(message, showForm) {
   el('login-screen').classList.remove('hidden');
   el('login-status').textContent = message;
   el('login-form').classList.toggle('hidden', !showForm);
-  el('login-other').classList.add('hidden');
+}
+
+function keyFrom(text) {
+  const m = String(text).trim().match(/(?:^|[#&]k=)([\w-]{32})$/);
+  return m ? m[1] : null;
 }
 
 async function start() {
+  el('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const pasted = keyFrom(el('login-link').value);
+    if (!pasted) return setLogin('ลิงก์ไม่ถูกต้อง คัดลอกมาใหม่ทั้งลิงก์', true);
+    localStorage.setItem(KEY_STORE, pasted);
+    history.replaceState(null, '', '#k=' + pasted);
+    location.reload();
+  });
+  window.addEventListener('hashchange', () => location.reload());
+
+  const key = keyFrom(location.hash) || localStorage.getItem(KEY_STORE);
+  if (!key) return setLogin('เปิดจากลิงก์ส่วนตัว หรือวางลิงก์ด้านล่าง', true);
+  // Keep the key in the address so "Add to Home Screen" saves it too
+  if (keyFrom(location.hash) !== key) history.replaceState(null, '', '#k=' + key);
+
   setLogin('กำลังเชื่อมต่อ...', false);
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-  const [{ initializeApp }, A, F] = await Promise.all(
-    ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(SDK + f)));
+  const [{ initializeApp }, F] = await Promise.all(
+    ['firebase-app.js', 'firebase-firestore.js'].map(f => import(SDK + f)));
 
   const app = initializeApp(config);
-  const auth = A.getAuth(app);
   const db = F.initializeFirestore(app, {
     localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() })
   });
-  if (window.FIREBASE_EMULATOR) {
-    A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-    F.connectFirestoreEmulator(db, '127.0.0.1', 8080);
-  }
+  if (window.FIREBASE_EMULATOR) F.connectFirestoreEmulator(db, '127.0.0.1', 8080);
 
-  const col = F.collection(db, 'households', 'main', 'expenses');
+  const col = F.collection(db, 'households', key, 'expenses');
   const MIGRATED_KEY = 'tae_june_migrated_v1';
   let known = new Map(); // id -> JSON of what the shared list holds
-  let stop = null;
   const pack = item => JSON.stringify(cleanItem(item));
 
   // Sends only what changed on this device compared with the shared list
@@ -93,47 +108,28 @@ async function start() {
     showToast(`ย้าย ${items.length} รายการเรียบร้อย`);
   });
 
-  const logout = () => A.signOut(auth);
-  el('cloud-logout').addEventListener('click', logout);
-  el('login-other').addEventListener('click', logout);
-
-  el('login-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    el('login-submit').disabled = true;
+  el('cloud-copy').addEventListener('click', async () => {
     try {
-      await A.signInWithEmailAndPassword(auth, el('login-email').value.trim(), el('login-password').value);
-      el('login-password').value = '';
-    } catch (err) {
-      setLogin(err.code === 'auth/network-request-failed' ? 'ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง'
-        : err.code === 'auth/too-many-requests' ? 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่'
-        : 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', true);
-    } finally {
-      el('login-submit').disabled = false;
+      await navigator.clipboard.writeText(location.origin + location.pathname + '#k=' + key);
+      showToast('คัดลอกลิงก์แล้ว ส่งให้เฉพาะคนที่ใช้ร่วมกัน');
+    } catch {
+      showToast('คัดลอกไม่สำเร็จ', true);
     }
   });
 
-  A.onAuthStateChanged(auth, user => {
-    if (stop) stop();
-    stop = null;
-    known = new Map();
-    expenses = [];
-    renderCurrentTab();
-    if (!user) return setLogin('เข้าสู่ระบบเพื่อใช้ข้อมูลร่วมกัน', true);
-
-    setLogin('กำลังโหลดข้อมูล...', false);
-    el('cloud-email').textContent = user.email;
-    stop = F.onSnapshot(col, { includeMetadataChanges: true }, snap => {
-      const items = snap.docs.map(d => cleanItem({ ...d.data(), id: d.id })).filter(Boolean);
-      const changed = snap.docChanges().length > 0;
-      known = new Map(items.map(i => [i.id, pack(i)]));
-      expenses = items;
-      if (changed) renderCurrentTab();
-      updateCard(snap.metadata);
-      el('login-screen').classList.add('hidden');
-    }, err => {
-      console.error(err);
-      setLogin(err.code === 'permission-denied' ? 'บัญชีนี้ไม่มีสิทธิ์ดูข้อมูล' : 'โหลดข้อมูลไม่สำเร็จ เปิดแอปใหม่อีกครั้ง', false);
-      el('login-other').classList.remove('hidden');
-    });
+  F.onSnapshot(col, { includeMetadataChanges: true }, snap => {
+    const items = snap.docs.map(d => cleanItem({ ...d.data(), id: d.id })).filter(Boolean);
+    const changed = snap.docChanges().length > 0;
+    known = new Map(items.map(i => [i.id, pack(i)]));
+    expenses = items;
+    if (changed) renderCurrentTab();
+    updateCard(snap.metadata);
+    localStorage.setItem(KEY_STORE, key);
+    el('login-screen').classList.add('hidden');
+  }, err => {
+    console.error(err);
+    const denied = err.code === 'permission-denied';
+    if (denied) localStorage.removeItem(KEY_STORE);
+    setLogin(denied ? 'ลิงก์นี้ใช้ไม่ได้ วางลิงก์ส่วนตัวที่ถูกต้อง' : 'โหลดข้อมูลไม่สำเร็จ เปิดแอปใหม่อีกครั้ง', denied);
   });
 }
